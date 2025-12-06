@@ -69,7 +69,7 @@ defmodule DayFour do
   end
 
   defp score_cards(cards) do
-    Enum.map(cards, fn {_key, {num_matches, multiplier}} -> multiplier end)
+    Enum.map(cards, fn {_key, {_num_matches, multiplier}} -> multiplier end)
     |> Enum.sum()
   end
 end
