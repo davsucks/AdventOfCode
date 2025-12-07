@@ -47,13 +47,21 @@ defmodule DayOne do
 
             IO.puts("Temp == #{temp}, remainder == #{remainder}")
 
-            new_dial = if (temp < 0) do
-              @dial_size + remainder
-            else
-              remainder
-            end
+            new_dial =
+              if temp < 0 do
+                @dial_size + remainder
+              else
+                remainder
+              end
 
-            new_zero_count = abs(div(temp, @dial_size)) + if (dial - remainder <= 0 && dial > 0) do 1 else 0 end
+            new_zero_count =
+              abs(div(temp, @dial_size)) +
+                if dial - remainder <= 0 && dial > 0 do
+                  1
+                else
+                  0
+                end
+
             {new_dial, new_zero_count}
         end
 
@@ -70,18 +78,21 @@ defmodule DayOne do
   def part_two_brute_force do
     prepare_input()
     |> Enum.map_reduce({@dial_start}, fn {dir, mag}, {dial} ->
-      intermediate_steps = case dir do
-        "R" ->
-          Enum.to_list(1..mag)
-          |> Enum.map(fn offset ->
-            rem(dial + offset, @dial_size)
-          end)
-        "L" ->
-          Enum.to_list(1..mag)
-          |> Enum.map(fn offset ->
-            rem(dial - offset + @dial_size, @dial_size)
-          end)
-      end
+      intermediate_steps =
+        case dir do
+          "R" ->
+            Enum.to_list(1..mag)
+            |> Enum.map(fn offset ->
+              rem(dial + offset, @dial_size)
+            end)
+
+          "L" ->
+            Enum.to_list(1..mag)
+            |> Enum.map(fn offset ->
+              rem(dial - offset + @dial_size, @dial_size)
+            end)
+        end
+
       [final_elem] = Enum.take(intermediate_steps, -1)
       {intermediate_steps, {final_elem}}
     end)
