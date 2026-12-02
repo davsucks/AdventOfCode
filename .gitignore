@@ -1,3 +1,6 @@
+.idea
+.gradle
+.DS_Store
 /_build
 /cover
 /deps
