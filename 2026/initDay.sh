@@ -18,6 +18,18 @@ touch lib/day_${day}.ex
 
 cat <<EOT >> lib/day_${day}.ex
 defmodule Day${day^} do
+  def read_input(file) do
+    File.read!("input/#{file}")
+  end
+
+  def read_test_input() do
+    read_input("day_${day}_test.txt")
+  end
+
+  def read_full_input() do
+    read_input("day_${day}.txt")
+  end
+
   def part_one do
   end
 
