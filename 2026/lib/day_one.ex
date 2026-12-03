@@ -25,19 +25,19 @@ defmodule DayOne do
     end)
   end
 
-  def sort_by_occurences(occurences, order) do
-    occurences
+  def sort_by_occurrences(occurrences, order) do
+    occurrences
     |> Enum.sort_by(fn {_key, val} -> val end, order)
   end
 
-  def top(occurences, top) do
-    occurences |> Enum.take(top)
+  def top(occurrences, top) do
+    occurrences |> Enum.take(top)
   end
 
   def part_one do
     parse_input(&DayOne.read_full_input/0)
     |> to_occurrences()
-    |> sort_by_occurences(:desc)
+    |> sort_by_occurrences(:desc)
     |> top(3)
     |> Enum.map(fn {key, _val} -> key end)
     |> Enum.reduce(1, &(&1 * &2))
@@ -46,7 +46,7 @@ defmodule DayOne do
   def part_two do
     parse_input(&DayOne.read_full_input/0)
     |> to_occurrences()
-    |> sort_by_occurences(:asc)
+    |> sort_by_occurrences(:asc)
     |> top(3)
     |> Enum.map(fn {key, _val} -> key end)
     |> Enum.reduce(1, &(&1 * &2))
