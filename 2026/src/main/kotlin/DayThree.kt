@@ -3,7 +3,7 @@ package org.example
 import java.io.File
 
 fun main() {
-//    DayThree.partOne()
+    DayThree.partOne()
     DayThree.partTwo()
 }
 
@@ -71,15 +71,15 @@ object DayThree {
     data class Point(
         val x: Int,
         val y: Int,
-    )
+    ) {
+        operator fun minus(other: Point): Vector = Vector(x - other.x, y - other.y)
+    }
 
     data class Vector(
         val x: Int,
         val y: Int,
     ) {
         fun rotate90Degrees() = Vector(-y, x)
-
-        fun rotate180Degrees() = rotate90Degrees().rotate90Degrees()
 
         operator fun plus(other: Vector) = Vector(x + other.x, y + other.y)
     }
@@ -96,30 +96,49 @@ object DayThree {
             false
         }
 
+    // given the origin and the origin + offset are trees,
+    // will check if remaining two cells in the square are trees
+    fun isTreeSquare(
+        map: Map,
+        origin: Point,
+        offset: Vector,
+    ): Boolean {
+        // check if other two corners are trees by doing *math*
+        val isBottomRightTree = isTree(map, origin, offset + offset.rotate90Degrees())
+        val isBottomLeftTree = isTree(map, origin, offset.rotate90Degrees())
+        return isBottomRightTree && isBottomLeftTree
+    }
+
+    // will generate points to inspect including diagonals
+    fun generatePointsForDiagonals(
+        map: Map,
+        from: Point,
+    ): Iterator<Point> =
+        iterator {
+            val rowLength = map[0].size
+            val rangeToCheck = rowLength - 1
+            ((from.x + 1)..rangeToCheck).forEach { curColIdx ->
+                (from.y..rangeToCheck).forEach { curRowIdx ->
+                    yield(Point(curColIdx, curRowIdx))
+                }
+            }
+        }
+
+    operator fun Map.get(point: Point): Char = this[point.y][point.x]
+
     fun countBoxesAndDiagonals(
         map: Map,
-        rowIdx: Int,
-        colIdx: Int,
+        origin: Point,
+        pointIterator: Iterator<Point>,
     ): Int {
-        val rowLength = map[0].size
-        val rangeToCheck = rowLength - 1
         var boxes = 0
-        ((colIdx + 1)..rangeToCheck).forEach { curColIdx ->
-            (rowIdx..rangeToCheck).forEach { curRowIdx ->
-                if (map[curRowIdx][curColIdx].isTree()) {
-                    // found one corner, calculate vector from original cell to here
-                    val difference = Vector(curColIdx - colIdx, curRowIdx - rowIdx)
-                    // check if other two corners are trees by doing *math*
-                    val bottomRightCorner = difference + difference.rotate90Degrees()
-                    val bottomLeftCorner = bottomRightCorner + difference.rotate180Degrees()
-                    val currentPoint = Point(colIdx, rowIdx)
-
-                    val bottomRightIsTree = isTree(map, currentPoint, bottomRightCorner)
-                    val bottomLeftIsTree = isTree(map, currentPoint, bottomLeftCorner)
-
-                    if (bottomRightIsTree && bottomLeftIsTree) {
-                        boxes += 1
-                    }
+        while (pointIterator.hasNext()) {
+            val nextPoint = pointIterator.next()
+            if (map[nextPoint].isTree()) {
+                // found one corner, calculate vector from original cell to here
+                val difference = nextPoint - origin
+                if (isTreeSquare(map, origin, difference)) {
+                    boxes += 1
                 }
             }
         }
@@ -133,12 +152,13 @@ object DayThree {
         val boxCount = mutableListOf<Int>()
         map.forEachIndexed { rowIdx, row ->
             row.forEachIndexed { colIdx, _ ->
-                val isATree = map[rowIdx][colIdx].isTree()
+                val origin = Point(colIdx, rowIdx)
+                val isATree = map[origin].isTree()
                 val isOnRightSideOfMap = colIdx + 1 == width
                 val isOnBottomOfMap = rowIdx + 1 == height
                 val isInsideOfMap = !(isOnRightSideOfMap || isOnBottomOfMap)
                 if (isATree && isInsideOfMap) {
-                    boxCount.add(countBoxesAndDiagonals(map, rowIdx, colIdx))
+                    boxCount.add(countBoxesAndDiagonals(map, origin, generatePointsForDiagonals(map, origin)))
                 }
             }
         }
