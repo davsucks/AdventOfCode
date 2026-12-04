@@ -36,5 +36,8 @@ fun registerDay(day: String) {
     }
 }
 
-registerDay("one")
-registerDay("three")
+listOf(
+    "one",
+    "three",
+    "four",
+).forEach(::registerDay)
