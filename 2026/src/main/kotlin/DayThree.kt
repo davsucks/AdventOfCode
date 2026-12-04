@@ -113,8 +113,11 @@ object DayThree {
         return boxes
     }
 
-    fun partOne() {
-        val map = parseInput(DayThree::readFullInput)
+    fun sumTreeSquares(
+        inputFn: () -> List<String>,
+        pointIterator: (Map, Point) -> Iterator<Point>,
+    ): Int {
+        val map = parseInput(inputFn)
         val width = map[0].size
         val height = map.size
         val boxCount = mutableListOf<Int>()
@@ -126,30 +129,18 @@ object DayThree {
                 val isOnBottomOfMap = rowIdx + 1 == height
                 val isInsideOfMap = !(isOnRightSideOfMap || isOnBottomOfMap)
                 if (isATree && isInsideOfMap) {
-                    boxCount.add(countBoxesAndDiagonals(map, origin, generatePoints(map, origin)))
+                    boxCount.add(countBoxesAndDiagonals(map, origin, pointIterator(map, origin)))
                 }
             }
         }
-        println(boxCount.sum())
+        return boxCount.sum()
+    }
+
+    fun partOne() {
+        println(sumTreeSquares(DayThree::readFullInput, DayThree::generatePoints))
     }
 
     fun partTwo() {
-        val map = parseInput(DayThree::readFullInput)
-        val width = map[0].size
-        val height = map.size
-        val boxCount = mutableListOf<Int>()
-        map.forEachIndexed { rowIdx, row ->
-            row.forEachIndexed { colIdx, _ ->
-                val origin = Point(colIdx, rowIdx)
-                val isATree = map[origin].isTree()
-                val isOnRightSideOfMap = colIdx + 1 == width
-                val isOnBottomOfMap = rowIdx + 1 == height
-                val isInsideOfMap = !(isOnRightSideOfMap || isOnBottomOfMap)
-                if (isATree && isInsideOfMap) {
-                    boxCount.add(countBoxesAndDiagonals(map, origin, generatePointsForDiagonals(map, origin)))
-                }
-            }
-        }
-        println(boxCount.sum())
+        println(sumTreeSquares(DayThree::readFullInput, DayThree::generatePointsForDiagonals))
     }
 }
