@@ -10,16 +10,7 @@ fun main() {
 object DayThree {
     typealias Map = List<List<Char>>
 
-    fun readInput(file: String): List<String> = File("input/$file").readLines()
-
-    fun readTestInput(): List<String> = readInput("day_three_test.txt")
-
-    fun readFullInput(): List<String> = readInput("day_three.txt")
-
-    fun parseInput(inputFn: () -> List<String>): Map =
-        inputFn()
-            .filter { it.isNotEmpty() }
-            .map { it.toList() }
+    operator fun Map.get(point: Point): Char = this[point.y][point.x]
 
     fun Char.isTree() = this == '#'
 
@@ -28,6 +19,8 @@ object DayThree {
         val y: Int,
     ) {
         operator fun minus(other: Point): Vector = Vector(x - other.x, y - other.y)
+
+        operator fun plus(other: Vector): Point = Point(x + other.x, y + other.y)
     }
 
     data class Vector(
@@ -39,6 +32,17 @@ object DayThree {
         operator fun plus(other: Vector) = Vector(x + other.x, y + other.y)
     }
 
+    fun readInput(file: String): List<String> = File("input/$file").readLines()
+
+    fun readTestInput(): List<String> = readInput("day_three_test.txt")
+
+    fun readFullInput(): List<String> = readInput("day_three.txt")
+
+    fun parseInput(inputFn: () -> List<String>): Map =
+        inputFn()
+            .filter { it.isNotEmpty() }
+            .map { it.toList() }
+
     // applies the vector to the point and returns true if the resulting cell is a tree, and false if not
     fun isTree(
         map: Map,
@@ -46,22 +50,23 @@ object DayThree {
         vector: Vector,
     ): Boolean =
         try {
-            map[point.y + vector.y][point.x + vector.x].isTree()
+            map[point + vector].isTree()
         } catch (_: IndexOutOfBoundsException) {
             false
         }
 
-    // given the origin and the origin + offset are trees,
-    // will check if remaining two cells in the square are trees
+    // given an origin and an offset
+    // will check if all other cells are trees
     fun isTreeSquare(
         map: Map,
         origin: Point,
         offset: Vector,
     ): Boolean {
-        // check if other two corners are trees by doing *math*
+        // check if other three corners are trees by doing *math*
+        val isTopRightTree = isTree(map, origin, offset)
         val isBottomRightTree = isTree(map, origin, offset + offset.rotate90Degrees())
         val isBottomLeftTree = isTree(map, origin, offset.rotate90Degrees())
-        return isBottomRightTree && isBottomLeftTree
+        return isTopRightTree && isBottomRightTree && isBottomLeftTree
     }
 
     // will generate points to inspect including diagonals
@@ -92,48 +97,39 @@ object DayThree {
             }
         }
 
-    operator fun Map.get(point: Point): Char = this[point.y][point.x]
-
-    fun countBoxesAndDiagonals(
+    // iterates through the points and counts the number of tree squares from the origin
+    fun countSquareTrees(
         map: Map,
         origin: Point,
         pointIterator: Iterator<Point>,
-    ): Int {
-        var boxes = 0
-        while (pointIterator.hasNext()) {
-            val nextPoint = pointIterator.next()
-            if (map[nextPoint].isTree()) {
-                // found one corner, calculate vector from original cell to here
-                val difference = nextPoint - origin
-                if (isTreeSquare(map, origin, difference)) {
-                    boxes += 1
+    ): Int =
+        pointIterator
+            .asSequence()
+            .map { nextPoint ->
+                if (map[nextPoint].isTree()) {
+                    // found one corner, calculate vector from original cell to here
+                    val difference = nextPoint - origin
+                    isTreeSquare(map, origin, difference)
+                } else {
+                    false
                 }
-            }
-        }
-        return boxes
-    }
+            }.count { it }
 
     fun sumTreeSquares(
         inputFn: () -> List<String>,
         pointIterator: (Map, Point) -> Iterator<Point>,
     ): Int {
         val map = parseInput(inputFn)
-        val width = map[0].size
-        val height = map.size
-        val boxCount = mutableListOf<Int>()
+        var boxCount = 0
         map.forEachIndexed { rowIdx, row ->
             row.forEachIndexed { colIdx, _ ->
-                val origin = Point(colIdx, rowIdx)
-                val isATree = map[origin].isTree()
-                val isOnRightSideOfMap = colIdx + 1 == width
-                val isOnBottomOfMap = rowIdx + 1 == height
-                val isInsideOfMap = !(isOnRightSideOfMap || isOnBottomOfMap)
-                if (isATree && isInsideOfMap) {
-                    boxCount.add(countBoxesAndDiagonals(map, origin, pointIterator(map, origin)))
+                val currentPoint = Point(colIdx, rowIdx)
+                if (map[currentPoint].isTree()) {
+                    boxCount += countSquareTrees(map, currentPoint, pointIterator(map, currentPoint))
                 }
             }
         }
-        return boxCount.sum()
+        return boxCount
     }
 
     fun partOne() {
