@@ -1,3 +1,5 @@
+import java.util.Locale
+
 plugins {
     kotlin("jvm") version "2.4.21"
     application
@@ -22,9 +24,17 @@ tasks.test {
     useJUnitPlatform()
 }
 
-tasks.register<JavaExec>("dayOne") {
-    group = "execution"
-    description = "Run day one"
-    classpath = sourceSets["main"].runtimeClasspath
-    mainClass = "org.example.DayOneKt"
+fun String.capitalize() = replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+
+fun registerDay(day: String) {
+    val capitalizedDay = day.capitalize()
+    tasks.register<JavaExec>("day$capitalizedDay") {
+        group = "execution"
+        description = "Run day $day"
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass = "org.example.Day${capitalizedDay}Kt"
+    }
 }
+
+registerDay("one")
+registerDay("three")
