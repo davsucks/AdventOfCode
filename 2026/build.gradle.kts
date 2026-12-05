@@ -41,4 +41,5 @@ listOf(
     "one",
     "three",
     "four",
+    "five",
 ).forEach(::registerDay)
