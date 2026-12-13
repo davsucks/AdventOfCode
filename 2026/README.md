@@ -2,6 +2,12 @@
 
 **TODO: Add description**
 
+## Starting a day
+
+Run `./initDay.sh seven --kotlin` or `./initDay.sh seven --elixir` to generate
+boilerplate and input files. Exactly one language flag is required; it can appear
+before or after the lowercase day word. Existing source files are not overwritten.
+
 ## Installation
 
 If [available in Hex](https://hex.pm/docs/publish), the package can be installed
@@ -18,4 +24,3 @@ end
 Documentation can be generated with [ExDoc](https://github.com/elixir-lang/ex_doc)
 and published on [HexDocs](https://hexdocs.pm). Once published, the docs can
 be found at <https://hexdocs.pm/aoc2026>.
-
