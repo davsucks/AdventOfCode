@@ -55,7 +55,8 @@ fun main() {
 }
 
 object Day${day^} {
-    fun readInput(file: String): List<String> = File("input/\$file").readLines()
+    fun readInput(file: String): List<String> =
+        File("input/\$file").readLines().map { it.trim() }.filterNot { it.isBlank() }
 
     fun readTestInput(): List<String> = readInput("day_${day}_test.txt")
 
